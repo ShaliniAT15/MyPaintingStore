@@ -1,0 +1,446 @@
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Art Gallery</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: #fafafa;
+            color: #333;
+            scroll-behavior: smooth;
+        }
+
+        .gallery-item {
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .gallery-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .image-container {
+            overflow: hidden;
+        }
+
+        .gallery-image {
+            transition: transform 0.5s ease;
+        }
+
+        .gallery-item:hover .gallery-image {
+            transform: scale(1.03);
+        }
+
+        .admin-panel {
+            display: none;
+        }
+
+        .admin-panel.active {
+            display: block;
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .gallery-grid {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+                gap: 1.5rem;
+            }
+        }
+
+        .login-form {
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        .upload-form {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(118, 75, 162, 0.3);
+        }
+
+        .instagram-btn {
+            background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+            transition: all 0.3s ease;
+        }
+
+        .instagram-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(188, 24, 136, 0.3);
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+
+<body class="min-h-screen">
+    <!-- Main Gallery Section -->
+    <section id="gallery" class="container mx-auto px-4 py-12">
+        <header class="text-center mb-12">
+            <h1 class="text-4xl font-bold mb-4 text-gray-800">Art Gallery</h1>
+            <p class="text-gray-600 max-w-2xl mx-auto">Discover original paintings available in different sizes. All
+                artworks are shipped Pan India within 10-12 days.</p>
+
+            <div class="mt-6">
+                <a href="https://instagram.com/yourprofile" target="_blank"
+                    class="instagram-btn text-white px-6 py-3 rounded-full inline-flex items-center">
+                    <i class="fab fa-instagram mr-2"></i> Follow on Instagram
+                </a>
+            </div>
+        </header>
+
+        <div class="gallery-grid" id="paintingGallery">
+            <!-- Gallery items will be dynamically inserted here -->
+        </div>
+
+        <div class="text-center mt-12">
+            <p class="text-gray-600 mb-4">Interested in purchasing? DM me on Instagram!</p>
+            <a href="https://instagram.com/yourprofile" target="_blank"
+                class="btn-primary text-white px-8 py-3 rounded-full inline-flex items-center">
+                <i class="fab fa-instagram mr-2"></i> DM to Buy
+            </a>
+            <p class="text-sm text-gray-500 mt-4">Delivery available Pan India • 10-12 days</p>
+        </div>
+    </section>
+
+    <!-- Admin Login Section -->
+    <section id="adminLogin"
+        class="fixed inset-0 bg-gray-800 bg-opacity-75 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-lg p-8 login-form">
+            <h2 class="text-2xl font-bold mb-6 text-center">Admin Login</h2>
+            <form id="loginForm">
+                <div class="mb-4">
+                    <label for="username" class="block text-gray-700 mb-2">Username</label>
+                    <input type="text" id="username"
+                        class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500"
+                        required>
+                </div>
+                <div class="mb-6">
+                    <label for="password" class="block text-gray-700 mb-2">Password</label>
+                    <input type="password" id="password"
+                        class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500"
+                        required>
+                </div>
+                <button type="submit" class="btn-primary text-white w-full py-2 rounded-md">Login</button>
+            </form>
+            <button id="closeLogin" class="mt-4 text-gray-600 w-full py-2 rounded-md border">Cancel</button>
+        </div>
+    </section>
+
+    <!-- Admin Panel Section -->
+    <section id="adminPanel" class="admin-panel container mx-auto px-4 py-12">
+        <div class="flex justify-between items-center mb-8">
+            <h2 class="text-2xl font-bold">Admin Panel</h2>
+            <button id="logoutBtn" class="text-red-500">Logout</button>
+        </div>
+
+        <div class="upload-form bg-white p-6 rounded-lg shadow-md">
+            <h3 class="text-xl font-semibold mb-4">Upload New Painting</h3>
+            <form id="uploadForm">
+                <div class="mb-4">
+                    <label class="block text-gray-700 mb-2">Painting Image</label>
+                    <input type="file" id="paintingImage" accept="image/*" class="w-full px-4 py-2 border rounded-md"
+                        required>
+                </div>
+                <div class="mb-4">
+                    <label for="paintingTitle" class="block text-gray-700 mb-2">Title</label>
+                    <input type="text" id="paintingTitle"
+                        class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500"
+                        required>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-700 mb-2">Size & Price</label>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="border rounded-md p-4 text-center">
+                            <input type="radio" id="size1" name="size" value="8×10" class="mr-2" required>
+                            <label for="size1">8×10 (₹700)</label>
+                        </div>
+                        <div class="border rounded-md p-4 text-center">
+                            <input type="radio" id="size2" name="size" value="8×12" class="mr-2">
+                            <label for="size2">8×12 (₹900)</label>
+                        </div>
+                        <div class="border rounded-md p-4 text-center">
+                            <input type="radio" id="size3" name="size" value="10×12" class="mr-2">
+                            <label for="size3">10×12 (₹1150)</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label for="instagramLink" class="block text-gray-700 mb-2">Instagram Link</label>
+                    <input type="url" id="instagramLink"
+                        class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500"
+                        required>
+                </div>
+                <button type="submit" class="btn-primary text-white w-full py-2 rounded-md">Upload Painting</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- Admin Access Button -->
+    <button id="adminAccess" class="fixed bottom-4 right-4 bg-gray-800 text-white p-3 rounded-full shadow-lg">
+        <i class="fas fa-lock"></i>
+    </button>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+
+            // ==============================
+            // DOM Elements
+            // ==============================
+            const galleryContainer = document.getElementById('paintingGallery');
+            const adminLoginSection = document.getElementById('adminLogin');
+            const adminPanelSection = document.getElementById('adminPanel');
+            const loginForm = document.getElementById('loginForm');
+            const uploadForm = document.getElementById('uploadForm');
+            const adminAccessBtn = document.getElementById('adminAccess');
+            const closeLoginBtn = document.getElementById('closeLogin');
+            const logoutBtn = document.getElementById('logoutBtn');
+
+            let db;
+
+            // ==============================
+            // Initialize IndexedDB
+            // ==============================
+            const request = indexedDB.open("PaintingsDB", 1);
+
+            request.onupgradeneeded = function (event) {
+                db = event.target.result;
+
+                if (!db.objectStoreNames.contains("paintings")) {
+                    db.createObjectStore("paintings", { keyPath: "id" });
+                }
+            };
+
+            request.onsuccess = function (event) {
+                db = event.target.result;
+                loadPaintings();
+            };
+
+            request.onerror = function () {
+                console.error("IndexedDB failed to open.");
+            };
+
+            // ==============================
+            // Load Paintings from DB
+            // ==============================
+            function loadPaintings() {
+                const transaction = db.transaction("paintings", "readonly");
+                const store = transaction.objectStore("paintings");
+
+                const getAllRequest = store.getAll();
+
+                getAllRequest.onsuccess = function () {
+                    const paintings = getAllRequest.result;
+
+                    // If DB empty, insert default sample data (only once)
+                    if (paintings.length === 0) {
+                        insertSamplePaintings();
+                    } else {
+                        renderGallery(paintings);
+                    }
+                };
+            }
+
+            // ==============================
+            // Insert Sample Paintings (First Time Only)
+            // ==============================
+            function insertSamplePaintings() {
+                const samplePaintings = [
+                    {
+                        id: 1,
+                        title: "Sunset Serenity",
+                        image: "https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?auto=format&fit=crop&w=745&q=80",
+                        size: "8×10",
+                        price: "₹700",
+                        instagramLink: "https://instagram.com/yourprofile"
+                    },
+                    {
+                        id: 2,
+                        title: "Mountain Dreams",
+                        image: "https://images.unsplash.com/photo-1578301978693-85fa9c0320b9?auto=format&fit=crop&w=687&q=80",
+                        size: "8×12",
+                        price: "₹900",
+                        instagramLink: "https://instagram.com/yourprofile"
+                    },
+                    {
+                        id: 3,
+                        title: "Ocean Breeze",
+                        image: "https://images.unsplash.com/photo-1579963333765-b4129b3250a6?auto=format&fit=crop&w=774&q=80",
+                        size: "10×12",
+                        price: "₹1150",
+                        instagramLink: "https://instagram.com/yourprofile"
+                    }
+                ];
+
+                const transaction = db.transaction("paintings", "readwrite");
+                const store = transaction.objectStore("paintings");
+
+                samplePaintings.forEach(p => store.add(p));
+
+                transaction.oncomplete = () => loadPaintings();
+            }
+
+            // ==============================
+            // Render Gallery
+            // ==============================
+            function renderGallery(paintings) {
+                galleryContainer.innerHTML = '';
+
+                paintings.forEach(painting => {
+                    const paintingElement = document.createElement('div');
+                    paintingElement.className = 'gallery-item bg-white rounded-lg overflow-hidden fade-in';
+
+                    let imageSrc;
+
+                    // If image is Blob (uploaded file)
+                    if (painting.image instanceof Blob) {
+                        imageSrc = URL.createObjectURL(painting.image);
+                    } else {
+                        imageSrc = painting.image; // URL image
+                    }
+
+                    paintingElement.innerHTML = `
+                <div class="image-container">
+                    <img src="${imageSrc}" alt="${painting.title}" class="gallery-image w-full h-64 object-cover">
+                </div>
+                <div class="p-4">
+                    <h3 class="font-semibold text-lg mb-2">${painting.title}</h3>
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-gray-600">Size: ${painting.size}</span>
+                        <span class="font-bold text-purple-600">${painting.price}</span>
+                    </div>
+                    <p class="text-sm text-gray-500 mb-4">Delivery: Pan India • 10-12 days</p>
+                    <a href="${painting.instagramLink}" target="_blank" class="instagram-btn text-white text-center block py-2 rounded-md">
+                        <i class="fab fa-instagram mr-2"></i> DM to Purchase
+                    </a>
+                </div>
+            `;
+
+                    galleryContainer.appendChild(paintingElement);
+                });
+            }
+
+            // ==============================
+            // Admin Login System (Still localStorage – OK)
+            // ==============================
+            function checkLoginStatus() {
+                const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
+                if (isLoggedIn) {
+                    adminPanelSection.classList.add('active');
+                }
+            }
+
+            adminAccessBtn.addEventListener('click', () => {
+                adminLoginSection.classList.remove('hidden');
+            });
+
+            closeLoginBtn.addEventListener('click', () => {
+                adminLoginSection.classList.add('hidden');
+            });
+
+            loginForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+
+                const username = document.getElementById('username').value;
+                const password = document.getElementById('password').value;
+
+                if (username === 'admin' && password === 'password') {
+                    localStorage.setItem('isLoggedIn', 'true');
+                    adminLoginSection.classList.add('hidden');
+                    adminPanelSection.classList.add('active');
+                } else {
+                    alert('Invalid credentials. Try admin/password');
+                }
+            });
+
+            logoutBtn.addEventListener('click', () => {
+                localStorage.setItem('isLoggedIn', 'false');
+                adminPanelSection.classList.remove('active');
+            });
+
+            // ==============================
+            // Handle New Painting Upload
+            // ==============================
+            uploadForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+
+                const title = document.getElementById('paintingTitle').value;
+                const size = document.querySelector('input[name="size"]:checked').value;
+                const instagramLink = document.getElementById('instagramLink').value;
+                const imageFile = document.getElementById('paintingImage').files[0];
+
+                let price;
+                switch (size) {
+                    case '8×10': price = '₹700'; break;
+                    case '8×12': price = '₹900'; break;
+                    case '10×12': price = '₹1150'; break;
+                }
+
+                const newPainting = {
+                    id: Date.now(),
+                    title: title,
+                    image: imageFile, // store Blob directly
+                    size: size,
+                    price: price,
+                    instagramLink: instagramLink
+                };
+
+                const transaction = db.transaction("paintings", "readwrite");
+                const store = transaction.objectStore("paintings");
+                store.add(newPainting);
+
+                transaction.oncomplete = function () {
+                    loadPaintings();
+                    uploadForm.reset();
+                    alert('Painting uploaded successfully!');
+                };
+
+                transaction.onerror = function () {
+                    console.error("Error saving painting.");
+                };
+            });
+
+            checkLoginStatus();
+        });
+    </script>
+</body>
+
+</html>
